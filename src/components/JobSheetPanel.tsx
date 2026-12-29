@@ -70,20 +70,20 @@ export function JobSheetPanel(): ReactElement | null {
 
   return (
     <div className="jobsheet">
-      <h3>Job sheet</h3>
+      <h3 className="label">job sheet</h3>
       {!source ? (
-        <p className="muted small">The job sheet appears once artwork is loaded.</p>
+        <p className="small nl-muted">the job sheet appears once artwork is loaded.</p>
       ) : (
         <>
           <div className="actions no-print">
-            <button type="button" className="btn" onClick={() => void copy()}>Copy job sheet</button>
-            <button type="button" className="btn" onClick={() => window.print()}>Print job sheet</button>
+            <button type="button" className="nl-btn nl-btn--line label" onClick={() => void copy()}>copy job sheet</button>
+            <button type="button" className="nl-btn nl-btn--line label" onClick={() => window.print()}>print job sheet</button>
             <span aria-live="polite" className="small">
-              {copied === 'ok' && '✓ Copied to the clipboard'}
-              {copied === 'fail' && '⚠ Copy was blocked: select the text and copy it by hand'}
+              {copied === 'ok' && <><span className="nl-dot" aria-hidden="true" /> ok copied to the clipboard.</>}
+              {copied === 'fail' && <><span className="nl-dot dot--warn" aria-hidden="true" /> warning copy was blocked: select the text and copy it by hand.</>}
             </span>
           </div>
-          <pre id="job-sheet-print" className="sheet" tabIndex={0} aria-label="Job sheet text">{text}</pre>
+          <pre id="job-sheet-print" className="sheet spec nl-on-panel" tabIndex={0} aria-label="job sheet text">{text}</pre>
         </>
       )}
     </div>

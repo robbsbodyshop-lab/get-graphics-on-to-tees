@@ -54,19 +54,19 @@ export function colorByName(name: string): ColorInfo {
 }
 
 export const GARMENT_TYPES: { id: MockupGarmentType; label: string }[] = [
-  { id: 'tee', label: 'T-shirt' },
-  { id: 'long-sleeve', label: 'Long sleeve tee' },
-  { id: 'hoodie', label: 'Pullover hoodie' },
-  { id: 'zip-hoodie', label: 'Zip hoodie' },
-  { id: 'crewneck', label: 'Crewneck sweatshirt' },
-  { id: 'polo', label: 'Polo' },
-  { id: 'crop-tee', label: 'Crop tee' },
-  { id: 'crop-hoodie', label: 'Crop hoodie' },
-  { id: 'crop-crew', label: 'Crop crewneck' },
-  { id: 'muscle-tee', label: 'Muscle tee' },
-  { id: 'tank', label: 'Tank' },
-  { id: 'hat', label: 'Hat' },
-  { id: 'tote', label: 'Tote bag' },
+  { id: 'tee', label: 't-shirt' },
+  { id: 'long-sleeve', label: 'long sleeve tee' },
+  { id: 'hoodie', label: 'pullover hoodie' },
+  { id: 'zip-hoodie', label: 'zip hoodie' },
+  { id: 'crewneck', label: 'crewneck sweatshirt' },
+  { id: 'polo', label: 'polo' },
+  { id: 'crop-tee', label: 'crop tee' },
+  { id: 'crop-hoodie', label: 'crop hoodie' },
+  { id: 'crop-crew', label: 'crop crewneck' },
+  { id: 'muscle-tee', label: 'muscle tee' },
+  { id: 'tank', label: 'tank' },
+  { id: 'hat', label: 'hat' },
+  { id: 'tote', label: 'tote bag' },
 ]
 
 export const SIZES_BY_CLASS: Record<string, string[]> = {

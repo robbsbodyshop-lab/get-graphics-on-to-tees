@@ -2,12 +2,11 @@
   margin: 0;
   display: block;
   width: 100%;
-  color: var(--fg, #222);
+  color: var(--fg);
 }
 
 .gm--distance {
   max-width: 180px;
-  margin-inline: auto;
 }
 
 .gm__svg {
@@ -15,15 +14,12 @@
   width: 100%;
   height: auto;
   overflow: visible;
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--font-mono);
 }
 
 .gm__cap {
-  margin-top: 0.4rem;
-  font-size: 0.8rem;
-  line-height: 1.3;
-  text-align: center;
-  opacity: 0.8;
+  margin-top: var(--space-2);
+  color: var(--ink-muted);
 }
 
 .gm--distance .gm__cap {
@@ -39,7 +35,7 @@
 
 /* Garment paint. The custom properties are set inline from the garment colour. */
 .gm__fill {
-  fill: var(--gm-fill, #ccc);
+  fill: var(--gm-fill, var(--hairline));
   stroke: none;
 }
 
@@ -54,8 +50,8 @@
 
 .gm__outline {
   fill: none;
-  stroke: var(--gm-outline, var(--gm-line, #666));
-  stroke-width: 1.5px;
+  stroke: var(--gm-outline);
+  stroke-width: var(--stroke-hair);
   stroke-linejoin: round;
   stroke-linecap: round;
 }
@@ -105,8 +101,8 @@
 .gm__label {
   fill: currentColor;
   font-size: calc(0.95px * var(--gm-s, 1));
-  font-weight: 600;
-  stroke: var(--bg, #fff);
+  font-weight: 500;
+  stroke: var(--bg);
   stroke-width: calc(0.28px * var(--gm-s, 1));
   stroke-linejoin: round;
   paint-order: stroke;
@@ -119,7 +115,7 @@
 
 .gm__dim-halo {
   fill: none;
-  stroke: var(--bg, #fff);
+  stroke: var(--bg);
   stroke-width: 3.5px;
   stroke-linecap: round;
   vector-effect: non-scaling-stroke;
@@ -135,7 +131,7 @@
 
 .gm__dim-head {
   fill: currentColor;
-  stroke: var(--bg, #fff);
+  stroke: var(--bg);
   stroke-width: calc(0.12px * var(--gm-s, 1));
   paint-order: stroke;
 }
@@ -147,17 +143,17 @@
 }
 
 .gm__dash--light {
-  stroke: #fff;
+  stroke: var(--panel);
 }
 
 .gm__dash--dark {
-  stroke: #111;
+  stroke: var(--ink);
   stroke-dashoffset: 4.5;
 }
 
 .gm__pocket {
   fill: none;
-  stroke: var(--gm-warn, #e5484d);
+  stroke: var(--gm-warn);
   stroke-width: 1.75px;
   stroke-dasharray: 7 4;
   stroke-linecap: butt;
@@ -165,14 +161,14 @@
 
 .gm__pocket-halo {
   fill: none;
-  stroke: #fff;
+  stroke: var(--panel);
   stroke-width: 3.5px;
   opacity: 0.7;
   vector-effect: non-scaling-stroke;
 }
 
 .gm__pocket-text {
-  fill: var(--gm-warn, #e5484d);
+  fill: var(--gm-warn);
 }
 
 .gm__strap {

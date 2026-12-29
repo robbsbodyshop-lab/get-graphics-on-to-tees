@@ -3,9 +3,9 @@ import { expect, test, type Page } from '@playwright/test'
 import { decodePng, readPngInfo } from '../src/lib/png'
 
 async function exportAndRead(page: Page) {
-  await expect(page.getByTestId('preview-status')).toContainText('Preview ready')
+  await expect(page.getByTestId('preview-status')).toContainText('preview ready')
   const downloadPromise = page.waitForEvent('download', { timeout: 200_000 })
-  await page.getByRole('button', { name: 'Export PNG' }).click()
+  await page.getByRole('button', { name: 'export png' }).click()
   const download = await downloadPromise
   expect(download.suggestedFilename()).toMatch(/^design_[\d.]+x[\d.]+in_300dpi\.png$/)
   const bytes = new Uint8Array(await readFile((await download.path())!))
@@ -24,34 +24,34 @@ async function exportAndRead(page: Page) {
   // No color hiding under transparent pixels, and an embedded sRGB ICC profile.
   expect(hidden).toBe(0)
   expect(info.iccProfileName).toBe('sRGB')
-  await expect(page.getByTestId('export-status')).toContainText('Exported')
+  await expect(page.getByTestId('export-status')).toContainText('exported')
   return { name: download.suggestedFilename(), info, image, semi, opaque }
 }
 
 async function chooseGarment(page: Page) {
-  await page.getByLabel('Store').selectOption({ label: 'Aviva Dallas' })
-  const garment = page.getByLabel('Garment', { exact: true })
+  await page.getByLabel('store').selectOption({ label: 'Aviva Dallas' })
+  const garment = page.getByLabel('garment', { exact: true })
   const option = garment.locator('option', { hasText: /^Gildan 5000 Heavy Cotton Tee/ }).first()
   await garment.selectOption({ value: (await option.getAttribute('value'))! })
-  await page.getByLabel('Color', { exact: true }).selectOption({ label: 'Black' })
-  await page.getByLabel('Size', { exact: true }).selectOption({ label: 'L' })
-  await page.getByLabel('Placement', { exact: true }).selectOption({ label: 'Adult full front' })
+  await page.getByLabel('color', { exact: true }).selectOption({ label: 'Black' })
+  await page.getByLabel('size', { exact: true }).selectOption({ label: 'L' })
+  await page.getByLabel('placement', { exact: true }).selectOption({ label: 'Adult full front' })
 }
 
 test('smoke: sample PNG, black Gildan 5000 L, full front, Horror / metal -> 3300 px, binary alpha', async ({ page }) => {
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(e.message))
   await page.goto('/')
-  await page.getByLabel('Upload artwork').setInputFiles('samples/shadow.png')
+  await page.getByLabel('upload artwork').setInputFiles('samples/shadow.png')
   await chooseGarment(page)
-  await page.getByLabel('Describe the look you want').fill('horror skull art for a black tee, let the black become the shirt')
-  await page.getByRole('button', { name: 'Apply look' }).click()
-  await expect(page.getByLabel('Aesthetic preset')).toHaveValue('horror-metal')
-  const applied = page.getByRole('heading', { name: 'What I applied' }).locator('xpath=following-sibling::ul[1]')
+  await page.getByLabel('describe the look you want').fill('horror skull art for a black tee, let the black become the shirt')
+  await page.getByRole('button', { name: 'apply look' }).click()
+  await expect(page.getByLabel('aesthetic preset')).toHaveValue('horror-metal')
+  const applied = page.getByRole('heading', { name: 'what i applied' }).locator('xpath=following-sibling::ul[1]')
   await expect(applied).toBeVisible()
   expect(await applied.locator('li').count()).toBeGreaterThan(0)
-  await expect(page.getByRole('heading', { name: 'Tips to tweak' }).locator('xpath=following-sibling::ul[1]')).toBeVisible()
-  await expect(page.getByLabel('Print width (inches)')).toHaveValue(/^11(\.0+)?$/)
+  await expect(page.getByRole('heading', { name: 'tips to tweak' }).locator('xpath=following-sibling::ul[1]')).toBeVisible()
+  await expect(page.getByLabel('print width (inches)')).toHaveValue(/^11(\.0+)?$/)
 
   const out = await exportAndRead(page)
   expect(out.info.width).toBe(3300) // 11 in x 300
@@ -62,7 +62,7 @@ test('smoke: sample PNG, black Gildan 5000 L, full front, Horror / metal -> 3300
   expect(out.semi).toBe(0) // only 0 or 255 alpha
   expect(out.opaque).toBeGreaterThan(1000)
   // The default upscaler is the AI model; make sure it really ran instead of falling back.
-  await expect(page.locator('dt', { hasText: 'Upscaled with' }).locator('xpath=following-sibling::dd[1]')).toHaveText('Real-ESRGAN')
+  await expect(page.locator('dt', { hasText: 'upscaled with' }).locator('xpath=following-sibling::dd[1]')).toHaveText('Real-ESRGAN')
   expect(errors).toEqual([])
 })
 
@@ -70,19 +70,19 @@ const samples: { file: string; setup: (page: Page) => Promise<void> }[] = [
   {
     file: 'samples/logo-600.jpg',
     setup: async (page) => {
-      await page.getByLabel('Remove background (flood fill from edges)').check()
+      await page.getByLabel('remove background (flood fill from edges)').check()
     },
   },
   {
     file: 'samples/photo.jpg',
     setup: async (page) => {
-      await page.getByLabel('Aesthetic preset').selectOption({ label: 'Halftone photo / screen-tone' })
+      await page.getByLabel('aesthetic preset').selectOption({ label: 'Halftone photo / screen-tone' })
     },
   },
   {
     file: 'samples/shadow.png',
     setup: async (page) => {
-      await page.getByLabel('Halftone', { exact: true }).check()
+      await page.getByLabel('halftone', { exact: true }).check()
     },
   },
 ]
@@ -92,11 +92,11 @@ for (const sample of samples) {
     const errors: string[] = []
     page.on('pageerror', (e) => errors.push(e.message))
     await page.goto('/')
-    await page.getByLabel('Upload artwork').setInputFiles(sample.file)
+    await page.getByLabel('upload artwork').setInputFiles(sample.file)
     await chooseGarment(page)
     await sample.setup(page)
-    await page.getByLabel('Lanczos (fast)').check()
-    const widthIn = Number(await page.getByLabel('Print width (inches)').inputValue())
+    await page.getByLabel('lanczos (fast)').check()
+    const widthIn = Number(await page.getByLabel('print width (inches)').inputValue())
     const out = await exportAndRead(page)
     expect(out.image.width).toBe(Math.round(widthIn * 300))
     expect(out.info.dpiX).toBeCloseTo(300, 0)

@@ -1,5 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import './design/noslabz/tokens.css'
+import './design/noslabz/bundle.css'
 import './App.css'
 import App from './App.tsx'
 

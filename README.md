@@ -46,6 +46,14 @@ Processing order is fixed: crop to the art → upscale → color work → knocko
 alpha threshold → speck removal → outline → choke / thicken → trim → export. Thresholding happens at
 final resolution so edges stay clean. Every exported pixel has alpha 0 or 255.
 
+## Design
+
+The UI uses the noslabz design system in `src/design/noslabz/` (rules in `docs/`, `nl-` classes in
+`bundle.css`, variables and type classes in `tokens.css`). App styles live in `src/App.css` and use
+tokens only. UI copy is lowercase; data and generated text keep their own casing. The fonts (Hanken
+Grotesk and DM Mono, SIL OFL 1.1) are self-hosted, so the app stays offline. `tokens.css` is generated
+from `tokens.json` by `scripts/build-noslabz-tokens.mjs`; don't edit it by hand.
+
 ## Run it
 
 Needs Node 22+.

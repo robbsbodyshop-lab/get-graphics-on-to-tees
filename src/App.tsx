@@ -197,8 +197,8 @@ export default function App(): ReactElement {
   )
 
   const applyLook = useCallback((): string | null => {
-    if (!source) return 'Upload your artwork first.'
-    if (!source.traits) return `Could not read the image: ${source.traitsError ?? 'unknown error'}`
+    if (!source) return 'upload your artwork first.'
+    if (!source.traits) return `could not read the image: ${source.traitsError ?? 'unknown error'}`
     // Re-applying a look the user hasn't adjusted starts from the state before that look, so a new
     // prompt doesn't inherit the old prompt's placement, width or shirt color, and Undo still goes
     // back to the user's own settings. After manual adjustments, the current state is the base.
@@ -287,7 +287,7 @@ export default function App(): ReactElement {
           setSourceState({ ...d, analysis, dominantColors, traits, traitsError })
           setUpscaler((u) => (u === 'vectorize' && (dominantColors > 8 || dominantColors === 0) ? 'ai' : u))
         })
-        .catch((e: unknown) => setLoadError(e instanceof Error ? e.message : 'Could not read the file.'))
+        .catch((e: unknown) => setLoadError(e instanceof Error ? e.message : 'could not read the file.'))
         .finally(() => setLoading(false))
     },
     [client],
@@ -335,7 +335,7 @@ export default function App(): ReactElement {
   useEffect(() => {
     if (!source) return
     const id = ++seq.current
-    setPreview((p) => ({ ...p, status: 'running', stage: 'Starting', fraction: 0, error: null }))
+    setPreview((p) => ({ ...p, status: 'running', stage: 'starting', fraction: 0, error: null }))
     const timer = setTimeout(() => {
       client
         .run(
@@ -406,17 +406,17 @@ export default function App(): ReactElement {
   const runExport = useCallback(() => {
     if (!source) return
     const jobs: { label: string; width: number; suffix: string }[] = [
-      { label: preset?.secondary ? `Main file (${r.placement.label})` : 'Exported file', width: sz.effW, suffix: '' },
+      { label: preset?.secondary ? `main file (${r.placement.label})` : 'exported file', width: sz.effW, suffix: '' },
     ]
     if (preset?.secondary) {
       jobs.push({
-        label: `Second file (${getPlacement(preset.secondary.placement).label})`,
+        label: `second file (${getPlacement(preset.secondary.placement).label})`,
         width: sizeFromWidth(getPlacement(preset.secondary.placement), preset.secondary.widthIn, sz.aspect).w,
         suffix: `_${preset.secondary.placement}`,
       })
     }
     const runSettings = structuredClone(settings)
-    setExp((p) => ({ ...p, status: 'running', stage: 'Starting', fraction: 0, message: null }))
+    setExp((p) => ({ ...p, status: 'running', stage: 'starting', fraction: 0, message: null }))
     void (async () => {
       const results: ExportedDesign[] = []
       try {
@@ -425,7 +425,7 @@ export default function App(): ReactElement {
           const res = await client.run(
             'export',
             { settings: runSettings, garmentHex: r.colorHex, printWidthIn: job.width, upscale: upscaler },
-            (stage, f) => setExp((p) => ({ ...p, stage: jobs.length > 1 ? `File ${i + 1} of ${jobs.length}: ${stage}` : stage, fraction: (i + f) / jobs.length })),
+            (stage, f) => setExp((p) => ({ ...p, stage: jobs.length > 1 ? `file ${i + 1} of ${jobs.length}: ${stage}` : stage, fraction: (i + f) / jobs.length })),
           )
           if (!res.png) throw new Error('The export finished without a PNG.')
           const fileName = exportFileName(res.report.widthIn, res.report.heightIn, job.suffix)
@@ -451,7 +451,7 @@ export default function App(): ReactElement {
           status: 'done',
           stage: '',
           fraction: 1,
-          message: `Exported ${results.map((d) => `${d.fileName} (${d.widthPx} × ${d.heightPx} px)`).join(' and ')}`,
+          message: `exported ${results.map((d) => `${d.fileName} (${d.widthPx} × ${d.heightPx} px)`).join(' and ')}.`,
           results,
         })
         setGang((g) => [...g.filter((x) => !results.some((n) => n.id === x.id)), ...results])
@@ -460,7 +460,7 @@ export default function App(): ReactElement {
         const msg = e instanceof Error ? e.message : String(e)
         setExp((p) =>
           msg === 'Cancelled'
-            ? { ...p, status: 'idle', message: 'Export cancelled.' }
+            ? { ...p, status: 'idle', message: 'export cancelled.' }
             : { ...p, status: 'error', message: msg },
         )
       }
@@ -512,16 +512,28 @@ export default function App(): ReactElement {
     addThicken,
   }
 
+  const barStatus = !source ? 'no art' : preview.status === 'ready' ? 'ready' : preview.status === 'error' ? 'error' : 'updating'
+
   return (
     <StudioContext.Provider value={studio}>
-      <div className="app">
-        <header className="top">
-          <h1>DTF Prep</h1>
-          <p className="tag">Artwork in. Print-ready transfer out. Not a block sticker.</p>
-          <p className="flow">Upload your art, describe the look you want, and the app sets everything up and explains it. Then check the garment, size and fine-tuning. Steps: 1 Upload, 2 Describe the look, 3 Garment, 4 Placement &amp; size, 5 Knock out (fine-tune), 6 Upscale, 7 Export.</p>
+      <div className="app body">
+        <header className="nl-bar">
+          <h1 className="nl-bar__name lead">dtf prep</h1>
+          <span className="nl-bar__item label">
+            <span className="nl-muted">dtf transfer prep</span> · 300 dpi
+          </span>
+          <span className="nl-bar__spacer" />
+          <span className="nl-status label" aria-hidden="true">
+            <span className={`nl-dot ${barStatus === 'ready' || barStatus === 'error' ? '' : 'nl-dot--off'}`} />
+            {barStatus}
+          </span>
         </header>
-        <main className="layout">
+        <main className="nl-wrap layout">
           <div className="controls">
+            <div className="intro">
+              <p className="lead">artwork in. print-ready transfer out. not a block sticker.</p>
+              <p className="small nl-muted">upload your art, describe the look you want, and the app sets everything up and explains it. then check the garment, size and fine-tuning.</p>
+            </div>
             <HelpPanel />
             <UploadSection />
             <LookSection />
@@ -531,12 +543,20 @@ export default function App(): ReactElement {
             <UpscaleSection />
             <ExportSection />
           </div>
-          <div className="side-wrap">
+          <div className="side-wrap nl-on-panel">
             <SidePanel />
           </div>
         </main>
-        <footer className="foot">
-          <p>Everything runs in your browser; nothing is uploaded. Prices and store data verified 2026-11-03: re-check before ordering.</p>
+        <footer className="nl-footer nl-on-inverse">
+          <ul className="nl-footer__col">
+            <li className="label">runs in your browser. nothing is uploaded.</li>
+            <li className="label">upscaler: real-esrgan general x4 v3 (bsd-3-clause)</li>
+            <li className="label">fonts: hanken grotesk, dm mono (sil ofl 1.1)</li>
+          </ul>
+          <div className="nl-footer__base">
+            <p className="nl-bar__name lead">dtf prep</p>
+            <p className="small nl-muted">prices and store data verified 2026-11-03. check them again before ordering.</p>
+          </div>
         </footer>
       </div>
     </StudioContext.Provider>
