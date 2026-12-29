@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactElement } from 'react'
 import { GANG_SHEET_WIDTH_IN, packGangSheet, type PackResult } from '../lib/pack'
 import type { GangRequest, GangResponse } from '../workers/gang.worker'
-import { Status } from './ui'
+import { Facts, Status } from './ui'
 import { useStudio } from './studio'
 
 export function GangSheet(): ReactElement {
@@ -38,7 +38,7 @@ export function GangSheet(): ReactElement {
     if (!pack || pack.orderLength === null) return
     setError(null)
     setBusy(true)
-    setProgress('Starting…')
+    setProgress('starting…')
     workerRef.current?.terminate()
     const w = new Worker(new URL('../workers/gang.worker.ts', import.meta.url), { type: 'module' })
     workerRef.current = w
@@ -69,13 +69,13 @@ export function GangSheet(): ReactElement {
         a.remove()
         setTimeout(() => URL.revokeObjectURL(url), 10_000)
         setBusy(false)
-        setProgress('Done: gang sheet downloaded.')
+        setProgress('done: gang sheet downloaded.')
         w.terminate()
       }
     }
     w.onerror = (e) => {
       setBusy(false)
-      setError(e.message || 'The gang sheet worker crashed.')
+      setError(e.message || 'the gang sheet worker crashed.')
     }
     const req: GangRequest = { placements: pack.placements, lengthIn: orderLength, images }
     w.postMessage(req, transfer)
@@ -85,16 +85,17 @@ export function GangSheet(): ReactElement {
 
   return (
     <details className="details gang">
-      <summary>Gang sheet (optional)</summary>
-      <p className="muted small">Pack exported designs on a 22 in wide sheet. Pieces rotate to fit. Keep at least 0.25 in between designs; 0.5 in is safer.</p>
+      <summary className="label"><span className="nl-arrow" aria-hidden="true" />gang sheet (optional)</summary>
+      <p className="small nl-muted">pack exported designs on a 22 in wide sheet. pieces rotate to fit. keep at least 0.25 in between designs; 0.5 in is safer.</p>
       {designs.length === 0 ? (
-        <p className="muted small">Export a design first: every export is added to this list.</p>
+        <p className="small nl-muted">export a design first: every export is added to this list.</p>
       ) : (
         <>
           {designs.map((d) => (
-            <div className="field" key={d.id}>
-              <label htmlFor={`qty-${d.id}`}>Copies of {d.fileName}</label>
+            <div className="nl-field" key={d.id}>
+              <label className="nl-field__label label" htmlFor={`qty-${d.id}`}>copies of {d.fileName}</label>
               <input
+                className="nl-input body"
                 id={`qty-${d.id}`}
                 type="number"
                 min={0}
@@ -103,24 +104,24 @@ export function GangSheet(): ReactElement {
                 value={qty[d.id] ?? 1}
                 onChange={(e) => setQty({ ...qty, [d.id]: Math.max(0, Math.floor(Number(e.target.value) || 0)) })}
               />
-              <button type="button" className="btn btn--small" onClick={() => removeGang(d.id)} aria-label={`Remove ${d.fileName} from the gang sheet list`}>
-                Remove
+              <button type="button" className="nl-btn nl-btn--line label" onClick={() => removeGang(d.id)} aria-label={`remove ${d.fileName} from the gang sheet list`}>
+                remove
               </button>
             </div>
           ))}
-          <div className="field">
-            <label htmlFor="gang-gap">Gap between designs (in)</label>
-            <input id="gang-gap" type="number" min={0.25} step={0.05} value={gap} onChange={(e) => setGap(Math.max(0.25, Number(e.target.value) || 0.25))} />
+          <div className="nl-field">
+            <label className="nl-field__label label" htmlFor="gang-gap">gap between designs (in)</label>
+            <input className="nl-input body" id="gang-gap" type="number" min={0.25} step={0.05} value={gap} onChange={(e) => setGap(Math.max(0.25, Number(e.target.value) || 0.25))} />
           </div>
           <div className="actions">
-            <button type="button" className="btn" onClick={doPack}>Pack gang sheet</button>
-            <button type="button" className="btn" onClick={download} disabled={!pack || pack.orderLength === null || pack.placements.length === 0 || busy}>
-              Download gang sheet PNG
+            <button type="button" className="nl-btn label" onClick={doPack}>pack gang sheet</button>
+            <button type="button" className="nl-btn label" onClick={download} disabled={!pack || pack.orderLength === null || pack.placements.length === 0 || busy}>
+              download sheet png
             </button>
           </div>
           <div aria-live="polite">
             {busy && <Status level="info">{progress}</Status>}
-            {!busy && progress.startsWith('Done') && !error && <Status level="ok">{progress}</Status>}
+            {!busy && progress.startsWith('done') && !error && <Status level="ok">{progress}</Status>}
             {error && <Status level="error">{error}</Status>}
           </div>
           {pack && (
@@ -128,7 +129,7 @@ export function GangSheet(): ReactElement {
               <svg
                 viewBox={`0 0 ${GANG_SHEET_WIDTH_IN} ${Math.max(1, sheetLen)}`}
                 role="img"
-                aria-label={`Gang sheet preview, ${GANG_SHEET_WIDTH_IN} inches wide and ${sheetLen} inches long, ${pack.placements.length} pieces`}
+                aria-label={`gang sheet preview, ${GANG_SHEET_WIDTH_IN} inches wide and ${sheetLen} inches long, ${pack.placements.length} pieces`}
                 className="packed__svg"
               >
                 <rect x={0} y={0} width={GANG_SHEET_WIDTH_IN} height={Math.max(1, sheetLen)} className="packed__sheet" />
@@ -141,17 +142,16 @@ export function GangSheet(): ReactElement {
                   </g>
                 ))}
               </svg>
-              <dl className="kv">
-                <dt>Pieces placed</dt>
-                <dd>{pack.placements.length}</dd>
-                <dt>Used length</dt>
-                <dd>{pack.usedLength.toFixed(2)} in</dd>
-                <dt>Length to order</dt>
-                <dd>{pack.orderLength !== null ? `${pack.orderLength} in (22 in wide)` : 'More than 1000 in: split into several sheets'}</dd>
-              </dl>
+              <Facts
+                rows={[
+                  ['pieces placed', pack.placements.length],
+                  ['used length', `${pack.usedLength.toFixed(2)} in`],
+                  ['length to order', pack.orderLength !== null ? `${pack.orderLength} in (22 in wide)` : 'more than 1000 in: split into several sheets'],
+                ]}
+              />
               {pack.unplaced.length > 0 && (
                 <Status level="warn">
-                  Not placed (wider than the sheet): {pack.unplaced.map((u) => `${nameOf[u.id] ?? u.id} copy ${u.copy + 1}`).join(', ')}
+                  not placed (wider than the sheet): {pack.unplaced.map((u) => `${nameOf[u.id] ?? u.id} copy ${u.copy + 1}`).join(', ')}
                 </Status>
               )}
             </div>

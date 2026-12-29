@@ -836,7 +836,7 @@ export default function GarmentMockup(props: GarmentMockupProps): ReactElement {
         className="gm__svg"
         viewBox={`${n3(vx)} ${n3(vy)} ${n3(vw)} ${n3(vh)}`}
         role="img"
-        aria-label={aria}
+        aria-label={aria.toLowerCase()}
         preserveAspectRatio="xMidYMid meet"
         style={svgStyle}
       >
@@ -1023,7 +1023,7 @@ export default function GarmentMockup(props: GarmentMockupProps): ReactElement {
           </g>
         )}
       </svg>
-      <figcaption className="gm__cap">{figText}</figcaption>
+      <figcaption className="gm__cap spec">{figText.toLowerCase()}</figcaption>
     </figure>
   )
 }

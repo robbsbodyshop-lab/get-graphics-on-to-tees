@@ -26,7 +26,7 @@ export function Eyedropper(): ReactElement | null {
   }, [image, view])
 
   if (!source || !image) {
-    return <Status level="info">Upload artwork in step 1 to use the eyedropper and preview.</Status>
+    return <Status level="info">upload artwork in step 1 to use the eyedropper and preview.</Status>
   }
 
   const pixelAt = (fx: number, fy: number) => {
@@ -41,7 +41,7 @@ export function Eyedropper(): ReactElement | null {
   const doPick = (fx: number, fy: number) => {
     const p = pixelAt(fx, fy)
     if (p.a === 0) {
-      setMsg('That pixel is already transparent: pick a visible color.')
+      setMsg('that pixel is already transparent: pick a visible color.')
       return
     }
     setMsg(null)
@@ -91,26 +91,26 @@ export function Eyedropper(): ReactElement | null {
 
   return (
     <div className="eye">
-      <div className="toggle" role="group" aria-label="Image shown">
-        <button type="button" className="btn btn--small" aria-pressed={view === 'before'} onClick={() => setView('before')}>Before</button>
-        <button type="button" className="btn btn--small" aria-pressed={view === 'after'} onClick={() => setView('after')}>After</button>
-        <span className="muted small">{view === 'before' ? 'Source artwork' : 'Processed preview on the garment color'}</span>
+      <div className="toggle" role="group" aria-label="image shown">
+        <button type="button" className="nl-btn nl-btn--line label" aria-pressed={view === 'before'} onClick={() => setView('before')}>show before</button>
+        <button type="button" className="nl-btn nl-btn--line label" aria-pressed={view === 'after'} onClick={() => setView('after')}>show after</button>
+        <span className="small nl-muted">{view === 'before' ? 'source artwork' : 'processed preview on the garment color'}</span>
       </div>
       <div
         className={`eye__frame ${view === 'before' ? 'checker' : ''} ${view === 'before' && picking ? 'eye__frame--pick' : ''}`}
         style={view === 'after' ? { background: r.colorHex } : undefined}
         tabIndex={view === 'before' ? 0 : -1}
         role="group"
-        aria-label="Source image eyedropper. After turning on Pick a color to remove, use the arrow keys to move the crosshair and Enter to pick a color. Shift makes bigger steps."
+        aria-label="source image eyedropper. after turning on pick a color, use the arrow keys to move the crosshair and enter to pick a color. shift makes bigger steps."
         onClick={onClick}
         onKeyDown={onKey}
       >
         <canvas ref={canvasRef} className="eye__canvas" hidden={view !== 'before'} />
         {view === 'after' &&
           (preview.url ? (
-            <img className="eye__canvas" src={preview.url} alt="Processed preview of the artwork on the garment color" />
+            <img className="eye__canvas" src={preview.url} alt="processed preview of the artwork on the garment color" />
           ) : (
-            <p className="eye__empty">No preview yet.</p>
+            <p className="eye__empty small">no preview yet.</p>
           ))}
         {view === 'before' && picking && (
           <span className="eye__cross" style={{ left: `${cur.x * 100}%`, top: `${cur.y * 100}%` }} aria-hidden="true" />
@@ -120,44 +120,44 @@ export function Eyedropper(): ReactElement | null {
         <>
           <button
             type="button"
-            className="btn btn--small"
+            className="nl-btn nl-btn--line label"
             aria-pressed={picking}
             onClick={() => {
               setPicking((v) => !v)
               setMsg(null)
             }}
           >
-            Pick a color to remove
+            pick a color
           </button>
           {picking ? (
             <p className="small">
-              <Swatch hex={under.hex} /> Crosshair at {fmtInt(under.x)}, {fmtInt(under.y)}: <code>{under.hex}</code>
-              {under.a === 0 ? ' (transparent)' : ''}. Click the image, or press Enter, to remove this color.
+              <Swatch hex={under.hex} /> crosshair at {fmtInt(under.x)}, {fmtInt(under.y)}: <code>{under.hex}</code>
+              {under.a === 0 ? ' (transparent)' : ''}. click the image, or press enter, to remove this color.
             </p>
           ) : (
-            <p className="small muted">Turn on Pick a color to remove, then click the color.</p>
+            <p className="small nl-muted">turn on pick a color, then click the color.</p>
           )}
         </>
       ) : (
-        <p className="small muted">Switch to Before to pick colors.</p>
+        <p className="small nl-muted">switch to show before to pick colors.</p>
       )}
       {justPicked && (
         <p className="small eye__confirm" role="status">
-          <Swatch hex={justPicked} /> Picked <code>{justPicked}</code> to remove.{' '}
-          <button type="button" className="btn btn--small" onClick={undoLast}>Undo</button>
+          <Swatch hex={justPicked} /> picked <code>{justPicked}</code> to remove.{' '}
+          <button type="button" className="nl-btn nl-btn--line label" onClick={undoLast}>undo</button>
         </p>
       )}
       {msg && <Status level="warn">{msg}</Status>}
 
-      <div className="chips" aria-label="Picked colors to remove">
-        {settings.knockoutPicks.length === 0 && <span className="muted small">No picked colors yet.</span>}
+      <div className="chips" aria-label="picked colors to remove">
+        {settings.knockoutPicks.length === 0 && <span className="small nl-muted">no picked colors yet.</span>}
         {settings.knockoutPicks.map((hex, i) => (
-          <span className="chip" key={`${hex}-${i}`}>
+          <span className="nl-tag spec chip chip--pick" key={`${hex}-${i}`}>
             <Swatch hex={hex} />
             <code>{hex}</code>
             <button
               type="button"
-              aria-label={`Remove pick ${hex}`}
+              aria-label={`remove pick ${hex}`}
               onClick={() =>
                 update((s) => {
                   s.knockoutPicks = s.knockoutPicks.filter((_, j) => j !== i)
@@ -170,15 +170,15 @@ export function Eyedropper(): ReactElement | null {
         ))}
         <button
           type="button"
-          className="btn btn--small"
+          className="nl-btn nl-btn--line label"
           disabled={settings.knockoutPicks.length === 0}
           onClick={undoLast}
         >
-          Undo last pick
+          undo last pick
         </button>
       </div>
-      <p className="big-number" aria-live="polite">
-        Pixels removed: <strong>{removed === null ? '…' : fmtInt(removed)}</strong>
+      <p className="body" aria-live="polite">
+        pixels removed: <strong>{removed === null ? '…' : fmtInt(removed)}</strong>
       </p>
     </div>
   )
